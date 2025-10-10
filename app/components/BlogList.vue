@@ -20,7 +20,10 @@
       </div>
     </div>
 
-    <div v-else-if="error" class="mt-6 rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+    <div
+      v-else-if="hasError"
+      class="mt-6 rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
+    >
       블로그 글을 불러오는 중 오류가 발생했어요. 잠시 후 다시 시도해주세요.
     </div>
 
@@ -66,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { useAsyncData } from '#app'
+import { computed, ref } from 'vue'
 
 type BlogPost = {
   title: string
@@ -78,10 +81,27 @@ type BlogPost = {
   tags?: string[]
 }
 
-const { data: posts, pending, error } = await useAsyncData<BlogPost[]>(
-  'home-blog-posts',
-  () => $fetch('/api/blog', { query: { limit: 4 } })
-)
+const posts = useState<BlogPost[]>('home-blog-posts', () => [])
+const loadError = useState<boolean>('home-blog-posts-error', () => false)
+const pending = ref(!posts.value.length && !loadError.value)
+
+if (process.server && !posts.value.length && !loadError.value) {
+  try {
+    const { getAllBlogPosts } = await import('~~/server/utils/blog')
+    const allPosts = await getAllBlogPosts()
+    posts.value = allPosts.slice(0, 4).map(({ content: _content, ...meta }) => meta)
+    loadError.value = false
+  } catch (error) {
+    console.error('[home] failed to load latest blog posts', error)
+    loadError.value = true
+  } finally {
+    pending.value = false
+  }
+} else {
+  pending.value = false
+}
+
+const hasError = computed(() => !posts.value.length && loadError.value)
 
 const formatDate = (value?: string) => {
   if (!value) return ''
