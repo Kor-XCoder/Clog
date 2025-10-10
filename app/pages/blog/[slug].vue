@@ -1,16 +1,64 @@
-<script setup>
-import { ContentDoc, ContentRenderer } from '#components'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useAsyncData, useRoute } from '#app'
+
+interface BlogPost {
+  title: string
+  subtitle?: string
+  description?: string
+  author?: string
+  date?: string
+  tags?: string[]
+  html: string
+}
+
+const route = useRoute()
+const slug = computed(() => route.params.slug as string)
+
+const { data: post, pending, error } = await useAsyncData<BlogPost>(
+  () => `blog-post-${slug.value}`,
+  () => $fetch(`/api/blog/${slug.value}`),
+  {
+    watch: [slug],
+  }
+)
+
+const formatDate = (value?: string) => {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }).format(date)
+}
 </script>
 
 <template>
-  <div class="max-w-3xl mx-auto py-10">
-    <ContentDoc>
-      <template #default="{ doc }">
-        <h1 class="text-3xl font-bold mb-2">{{ doc.title }}</h1>
-        <p class="text-lg text-gray-500 mb-1" v-if="doc.subtitle">{{ doc.subtitle }}</p>
-        <p class="text-sm text-gray-400 italic mb-4" v-if="doc.author">By {{ doc.author }}</p>
-        <ContentRenderer :value="doc" />
-      </template>
-    </ContentDoc>
-  </div>
+  <main class="mx-auto min-h-screen w-full max-w-3xl px-6 py-12">
+    <div v-if="pending" class="space-y-4">
+      <div class="h-8 w-3/4 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+      <div class="h-4 w-1/2 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+      <div class="h-4 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+    </div>
+
+    <div v-else-if="error" class="rounded-2xl border border-rose-200 bg-rose-50/80 p-6 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+      게시글을 불러오는 중 문제가 발생했습니다.
+    </div>
+
+    <article v-else-if="post" class="prose prose-slate max-w-none dark:prose-invert">
+      <header class="not-prose border-b border-slate-200 pb-6 dark:border-slate-800">
+        <h1 class="text-4xl font-bold text-slate-900 dark:text-slate-100">{{ post.title }}</h1>
+        <p v-if="post.subtitle" class="mt-2 text-lg text-primary-600 dark:text-primary-300">{{ post.subtitle }}</p>
+        <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
+          <span v-if="post.author">{{ post.author }}</span>
+          <span v-if="post.date">{{ formatDate(post.date) }}</span>
+          <span v-for="tag in post.tags" :key="tag" class="rounded-full bg-primary-100/70 px-3 py-1 text-xs font-semibold text-primary-600 dark:bg-primary-500/20 dark:text-primary-300">
+            #{{ tag }}
+          </span>
+        </div>
+      </header>
+
+      <div class="mt-8" v-html="post.html" />
+    </article>
+
+    <p v-else class="text-sm text-slate-600 dark:text-slate-300">게시물을 찾을 수 없습니다.</p>
+  </main>
 </template>
