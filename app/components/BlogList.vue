@@ -84,7 +84,8 @@ type BlogPost = {
 
 const { data: posts, pending, error } = await useAsyncData<BlogPost[]>(
   'home-blog-posts',
-  () => $fetch('/api/blog', { query: { limit: 4 } })
+  () => $fetch('/api/blog', { query: { limit: 4 } }),
+  { staleTime: Number.POSITIVE_INFINITY }
 )
 
 const hasError = computed(() => !posts.value?.length && Boolean(error.value))
