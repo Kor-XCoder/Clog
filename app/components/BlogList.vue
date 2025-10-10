@@ -69,8 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useAsyncData } from '#app'
+import { computed, ref } from 'vue'
 
 type BlogPost = {
   title: string
@@ -82,13 +81,27 @@ type BlogPost = {
   tags?: string[]
 }
 
-const { data: posts, pending, error } = await useAsyncData<BlogPost[]>(
-  'home-blog-posts',
-  () => $fetch('/api/blog', { query: { limit: 4 } }),
-  { staleTime: Number.POSITIVE_INFINITY }
-)
+const posts = useState<BlogPost[]>('home-blog-posts', () => [])
+const loadError = useState<boolean>('home-blog-posts-error', () => false)
+const pending = ref(!posts.value.length && !loadError.value)
 
-const hasError = computed(() => !posts.value?.length && Boolean(error.value))
+if (process.server && !posts.value.length && !loadError.value) {
+  try {
+    const { getAllBlogPosts } = await import('~~/server/utils/blog')
+    const allPosts = await getAllBlogPosts()
+    posts.value = allPosts.slice(0, 4).map(({ content: _content, ...meta }) => meta)
+    loadError.value = false
+  } catch (error) {
+    console.error('[home] failed to load latest blog posts', error)
+    loadError.value = true
+  } finally {
+    pending.value = false
+  }
+} else {
+  pending.value = false
+}
+
+const hasError = computed(() => !posts.value.length && loadError.value)
 
 const formatDate = (value?: string) => {
   if (!value) return ''
