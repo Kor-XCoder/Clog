@@ -1,3 +1,24 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.md-editor-preview,
+.md-editor-preview .md-preview-wrapper {
+  background-color: transparent !important;
+  color: inherit;
+  font-family: inherit;
+}
+
+.dark .md-editor-preview {
+  color: rgb(226 232 240 / 1);
+}
+
+.md-editor-preview a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.md-editor-preview pre,
+.md-editor-preview code {
+  font-family: 'Fira Code', 'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
