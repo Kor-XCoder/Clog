@@ -27,12 +27,7 @@
       </nav>
 
       <div class="flex items-center gap-2">
-        <NuxtLink
-          to="/blog"
-          class="rounded-full border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 transition-colors hover:border-primary-500 hover:text-primary-600 dark:border-slate-700 dark:text-slate-200"
-        >
-          최신 글 보기
-        </NuxtLink>
+        
       </div>
     </div>
   </header>

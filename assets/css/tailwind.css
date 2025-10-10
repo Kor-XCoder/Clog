@@ -1,5 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -19,9 +19,37 @@
   color: inherit;
   text-decoration: underline;
 }
-
+/* 
 .md-editor-preview pre,
 .md-editor-preview code {
   font-family: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.3em;
+} */
+
+.md-editor-preview .md-editor {
+  font-family: "Pretendard" !important;
+}
+
+.md-editor-preview .md-editor-dark {
+  background-color: oklch(20.5% 0 0);
+}
+
+.md-editor-preview code {
+  font-family: "JetBrains Mono", monospace !important;
+  font-optical-sizing: auto !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  letter-spacing: 0.3px !important;
+}
+
+.md-editor-preview .md-editor-code-block {
+  font-family: "JetBrains Mono", monospace !important;
+  font-optical-sizing: auto !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  letter-spacing: 0.3px !important;
+}
+
+.md-editor-preview ul li {
+  list-style-type: disc !important;
 }
