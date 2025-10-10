@@ -1,5 +1,12 @@
 <template>
   <main class="mx-auto flex min-h-[60vh] w-full max-w-4xl flex-col gap-8 px-6 py-16">
+    <NuxtLink
+      to="/"
+      class="inline-flex items-center gap-2 self-start text-sm font-medium text-primary-600 transition hover:text-primary-500 dark:text-primary-300 dark:hover:text-primary-200"
+      >
+      <span aria-hidden="true" class="text-base">←</span>
+      <span>메인으로 돌아가기</span>
+    </NuxtLink>
     <header class="space-y-2">
       <p class="text-sm font-semibold uppercase tracking-wide text-primary-600">About</p>
       <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-50">클로그 소개</h1>

@@ -33,6 +33,13 @@ const formatDate = (value?: string) => {
 
 <template>
   <main class="mx-auto min-h-screen w-full max-w-3xl px-6 py-12">
+    <NuxtLink
+      to="/"
+      class="mb-6 inline-flex items-center gap-2 text-sm font-medium text-primary-600 transition hover:text-primary-500 dark:text-primary-300 dark:hover:text-primary-200"
+    >
+      <span aria-hidden="true" class="text-base">←</span>
+      <span>메인으로 돌아가기</span>
+    </NuxtLink>
     <div v-if="pending" class="space-y-4">
       <div class="h-8 w-3/4 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
       <div class="h-4 w-1/2 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />

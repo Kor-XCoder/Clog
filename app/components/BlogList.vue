@@ -28,18 +28,18 @@
       <article
         v-for="post in posts"
         :key="post.path"
-        class="group flex flex-col gap-2 rounded-xl border border-slate-200 bg-white/60 p-5 transition hover:border-primary-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-primary-500"
+        class="group flex flex-col gap-3 rounded-xl border border-slate-200 bg-white/60 p-5 transition hover:border-primary-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-primary-500"
       >
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
           <span v-if="post.date">{{ formatDate(post.date) }}</span>
           <div class="flex flex-wrap gap-2" v-if="post.tags?.length">
-        <span
-          v-for="tag in post.tags"
-          :key="tag"
-          class="rounded-full bg-primary-100/70 px-3 py-1 text-[0.7rem] font-semibold text-primary-600 dark:bg-primary-500/20 dark:text-primary-300"
-        >
-          #{{ tag }}
-        </span>
+            <span
+              v-for="tag in post.tags"
+              :key="tag"
+              class="rounded-full bg-primary-100/70 px-3 py-1 text-[0.7rem] font-semibold text-primary-600 dark:bg-primary-500/20 dark:text-primary-300"
+            >
+              #{{ tag }}
+            </span>
           </div>
         </div>
 
