@@ -3,7 +3,6 @@
     <header class="flex flex-col gap-2 border-b border-slate-200 pb-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">최신 블로그 글</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">최근에 발행된 글을 만나보세요.</p>
       </div>
       <NuxtLink
         to="/blog"

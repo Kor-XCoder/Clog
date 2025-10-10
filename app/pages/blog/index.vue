@@ -28,7 +28,6 @@ const formatDate = (value?: string) => {
 <template>
   <main class="mx-auto min-h-screen w-full max-w-4xl px-6 py-12">
     <h1 class="text-4xl font-bold text-slate-900 dark:text-slate-100">블로그</h1>
-    <p class="mt-2 text-base text-slate-600 dark:text-slate-300">기술과 경험을 기록한 글들을 확인해보세요.</p>
 
     <div v-if="pending" class="mt-8 space-y-6">
       <div v-for="index in 4" :key="index" class="animate-pulse rounded-2xl border border-slate-200 bg-white/60 p-6 dark:border-slate-800 dark:bg-slate-900/60">
