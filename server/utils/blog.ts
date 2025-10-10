@@ -2,7 +2,6 @@ import { join } from 'node:path'
 import { readdir, readFile } from 'node:fs/promises'
 
 import matter from 'gray-matter'
-import { marked } from 'marked'
 
 const BLOG_DIR = join(process.cwd(), 'content', 'blog')
 
@@ -19,14 +18,12 @@ export interface BlogPostMeta {
 
 export interface BlogPost extends BlogPostMeta {
   content: string
-  html: string
 }
 
 const parseMarkdown = async (slug: string): Promise<BlogPost> => {
   const filePath = join(BLOG_DIR, `${slug}.md`)
   const source = await readFile(filePath, 'utf8')
   const { data, content } = matter(source)
-  const html = marked.parse(content)
 
   const metadata: BlogPostMeta = {
     title: data.title ?? slug,
@@ -39,7 +36,7 @@ const parseMarkdown = async (slug: string): Promise<BlogPost> => {
     path: `/blog/${slug}`,
   }
 
-  return { ...metadata, content, html }
+  return { ...metadata, content }
 }
 
 export const getAllBlogPosts = async (): Promise<BlogPost[]> => {

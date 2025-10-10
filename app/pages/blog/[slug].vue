@@ -9,7 +9,7 @@ interface BlogPost {
   author?: string
   date?: string
   tags?: string[]
-  html: string
+  content: string
 }
 
 const route = useRoute()
@@ -43,8 +43,8 @@ const formatDate = (value?: string) => {
       게시글을 불러오는 중 문제가 발생했습니다.
     </div>
 
-    <article v-else-if="post" class="prose prose-slate max-w-none dark:prose-invert">
-      <header class="not-prose border-b border-slate-200 pb-6 dark:border-slate-800">
+    <article v-else-if="post" class="max-w-none">
+      <header class="border-b border-slate-200 pb-6 dark:border-slate-800">
         <h1 class="text-4xl font-bold text-slate-900 dark:text-slate-100">{{ post.title }}</h1>
         <p v-if="post.subtitle" class="mt-2 text-lg text-primary-600 dark:text-primary-300">{{ post.subtitle }}</p>
         <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
@@ -56,7 +56,9 @@ const formatDate = (value?: string) => {
         </div>
       </header>
 
-      <div class="mt-8" v-html="post.html" />
+      <ClientOnly fallback-tag="div" fallback="">
+        <MdPreview class="mt-8" :model-value="post.content" preview-theme="github" />
+      </ClientOnly>
     </article>
 
     <p v-else class="text-sm text-slate-600 dark:text-slate-300">게시물을 찾을 수 없습니다.</p>

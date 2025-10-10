@@ -8,8 +8,8 @@ export default defineEventHandler(async (event) => {
   const posts = await getAllBlogPosts()
 
   if (limit && Number.isFinite(limit)) {
-    return posts.slice(0, limit).map(({ content: _content, html: _html, ...meta }) => meta)
+    return posts.slice(0, limit).map(({ content: _content, ...meta }) => meta)
   }
 
-  return posts.map(({ content: _content, html: _html, ...meta }) => meta)
+  return posts.map(({ content: _content, ...meta }) => meta)
 })
