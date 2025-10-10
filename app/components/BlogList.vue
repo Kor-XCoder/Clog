@@ -20,7 +20,10 @@
       </div>
     </div>
 
-    <div v-else-if="error" class="mt-6 rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+    <div
+      v-else-if="hasError"
+      class="mt-6 rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-sm text-rose-600 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
+    >
       블로그 글을 불러오는 중 오류가 발생했어요. 잠시 후 다시 시도해주세요.
     </div>
 
@@ -66,6 +69,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useAsyncData } from '#app'
 
 type BlogPost = {
@@ -82,6 +86,8 @@ const { data: posts, pending, error } = await useAsyncData<BlogPost[]>(
   'home-blog-posts',
   () => $fetch('/api/blog', { query: { limit: 4 } })
 )
+
+const hasError = computed(() => !posts.value?.length && Boolean(error.value))
 
 const formatDate = (value?: string) => {
   if (!value) return ''
