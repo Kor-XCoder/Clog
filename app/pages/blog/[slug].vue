@@ -57,7 +57,7 @@ const formatDate = (value?: string) => {
       </header>
 
       <ClientOnly fallback-tag="div" fallback="">
-        <MdPreview class="mt-8" :model-value="post.content" preview-theme="github" />
+        <MdPreview class="mt-8" :model-value="post.content" preview-theme="github" language="ko-KR" />
       </ClientOnly>
     </article>
 
