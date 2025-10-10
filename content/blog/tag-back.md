@@ -1,6 +1,6 @@
 ---
 title: "NFC(NDEFReader) 웹에서 사용하기"
-subtitle: ": Tag-Back 분실물 찾기 플랫폼 구현"
+subtitle: "Tag-Back 분실물 찾기 플랫폼 구현"
 author: "@Kor-XCoder"
 # description: ""
 date: 2025-10-10
@@ -24,9 +24,9 @@ tags: ["Vue.js","Go", "Web", "Dev-Log"]
 ## 2. 프론트엔드 개발
 프론트엔드는 별도의 로그인이 필요하지 않고, NFC 태그를 등록하는 UI와 NFC 태그를 인식했을 때의 UI만 구현하면 되어 Figma 없이 바로 작업했다.  
 - NFC 태그 인식 UI (/tag/:uuid)
-![분실물 태그 인식 UI](image.png)
+![분실물 태그 인식 UI](https://github.com/Kor-XCoder/clog-image/blob/main/tag-back/image.png?raw=true)
 - NFC 태그 등록 UI (/register/:uuid)
-![분실물 태그 등록 UI](image-1.png)
+![분실물 태그 등록 UI](https://github.com/Kor-XCoder/clog-image/blob/main/tag-back/image-1.png?raw=true)
 
 ## 3. 백엔드 개발
 작은 프로젝트라 백엔드 코드가 정리되지 않은 면이 있고, 보안도 상당히 취약하다. (/register에 대한 검증이 없음.)  
@@ -45,7 +45,7 @@ DB는 PostgreSQL을 사용했다.
 쿠팡에서 NFC 스티커 10장을 사 테스트했다. (중국 등에서 직구하면 더 싸다.)  
 NFC 스티커 안에는 평문 URL을 넣어 일반 스마트폰에서 갖다 대기만 하면 바로 브라우저가 열리면서 인식되도록 하였다.
 iOS의 경우 Chrome 등의 웹 브라우저에서 NFC 모듈을 지원하지 않기에 이 방법이 더 나은 것 같다.
-![iOS에서 NFC 스티커 인식](image-2.png){: width="50%" height="50%"}
+![iOS에서 NFC 스티커 인식](https://github.com/Kor-XCoder/clog-image/blob/main/tag-back/image-2.png?raw=true)
 
 # 개발 후기
 긴 추석 연휴에 간단히 하기 좋은 개발이었다. 특히, 처음 NFC 태그를 이용해 개발해봤는데, 상당히 재밌는 경험이었다.  
