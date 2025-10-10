@@ -4,4 +4,9 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ['@nuxtjs/tailwindcss'],
   srcDir: 'app',
+  nitro: {
+    prerender: {
+      routes: ['/blog', '/sitemap.xml', '/rss.xml'],
+    }
+  }
 })

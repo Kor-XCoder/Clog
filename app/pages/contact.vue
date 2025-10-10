@@ -16,25 +16,33 @@
     </header>
 
     <section class="space-y-4 rounded-2xl border border-slate-200 bg-white/70 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
-      <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">이메일</h2>
-      <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        <a href="mailto:hello@example.com" class="font-medium text-primary-600 hover:underline dark:text-primary-400">
-          hello@example.com
+      <div class="flex justify-start items-center">
+        <span class="text-[1.2rem] mr-[0.5rem]">📨</span>
+        <span class="text-[1.2rem] font-[600]">이메일</span>
+      </div>
+      <p class="text-[1rem] leading-relaxed text-slate-600 dark:text-slate-300">
+        <a href="mailto:coder@coder.ac" class="font-medium text-primary-600 hover:underline dark:text-primary-400">
+          coder@coder.ac
         </a>
       </p>
     </section>
 
     <section class="space-y-4 rounded-2xl border border-slate-200 bg-white/70 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
-      <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">소셜</h2>
+      <div class="flex justify-start items-center">
+        <span class="text-[1.2rem] mr-[0.5rem]">👤</span>
+        <span class="text-[1.2rem] font-[600]">소셜 미디어</span>
+      </div>
       <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
-        <li>
-          <a href="https://github.com/your-handle" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400">
+        <li class="flex items-center gap-3">
+          <img src="https://github.githubassets.com/assets/GitHub-Mark-ea2971cee799.png" alt="GitHub" class="h-8 w-8" />
+          <a href="https://github.com/Kor-XCoder" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400 text-[1.1rem]">
             GitHub
           </a>
         </li>
-        <li>
-          <a href="https://twitter.com/your-handle" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400">
-            Twitter / X
+        <li class="flex items-center gap-3">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Instagram_logo_2022.svg/2048px-Instagram_logo_2022.svg.png" alt="Instagram" class="h-8 w-8 " />
+          <a href="https://www.instagram.com/code.r_/" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400 text-[1.1rem]">
+            Instagram
           </a>
         </li>
       </ul>

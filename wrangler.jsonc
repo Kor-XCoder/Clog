@@ -1,8 +1,0 @@
-{
-  "name": "clog",
-  "assets": {
-    "not_found_handling": "single-page-application",
-    "directory": ".output/public",
-  },
-  "compatibility_date": "2025-10-10",
-}
