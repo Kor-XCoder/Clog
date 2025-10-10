@@ -34,3 +34,24 @@ bun run preview
 ```
 
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+
+## Writing blog posts
+
+Blog posts live in Markdown files under `content/blog`. The filename (without the `.md` extension) becomes the post slug and is used to build the URL (`/blog/<slug>`).
+
+Each post can provide [YAML front matter](https://frontmatter.codes/docs/intro) at the top of the file to control the metadata that appears in the list and detail views:
+
+```yaml
+---
+title: "Post title"           # required — used for the page H1
+subtitle: "Optional kicker"  # optional — shown under the title
+description: "Summary"       # optional — displayed in the list view
+author: "Your name"          # optional
+date: 2024-05-01              # optional — ISO or parsable date string
+tags: [nuxt, tutorial]        # optional — array of tag strings
+---
+
+Write the rest of your article in Markdown here.
+```
+
+When you add or edit a Markdown file, the server utility automatically parses the front matter and converts the Markdown body to HTML so that `/blog` and individual `/blog/<slug>` pages render the new content without additional configuration.
