@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useAsyncData, useRoute } from '#app'
+import { MdPreview } from 'md-editor-v3';
+import 'md-editor-v3/lib/preview.css';
+import { sanitizeLinks } from '~/utils/sanitize';
 
 interface BlogPost {
   title: string
@@ -64,7 +67,7 @@ const formatDate = (value?: string) => {
       </header>
 
       <ClientOnly fallback-tag="div" fallback="">
-        <MdPreview class="mt-8" :model-value="post.content" preview-theme="github" language="ko-KR" />
+        <MdPreview class="mt-8" :sanitize="sanitizeLinks" :model-value="post.content" preview-theme="github" language="ko-KR" />
       </ClientOnly>
     </article>
 
