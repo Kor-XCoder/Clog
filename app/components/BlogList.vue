@@ -103,6 +103,8 @@ if (process.server && !posts.value.length && !loadError.value) {
 
 const hasError = computed(() => !posts.value.length && loadError.value)
 
+const hasError = computed(() => !posts.value?.length && Boolean(error.value))
+
 const formatDate = (value?: string) => {
   if (!value) return ''
 
