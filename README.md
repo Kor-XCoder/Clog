@@ -55,3 +55,7 @@ Write the rest of your article in Markdown here.
 ```
 
 When you add or edit a Markdown file, the server utility automatically parses the front matter and converts the Markdown body to HTML so that `/blog` and individual `/blog/<slug>` pages render the new content without additional configuration.
+
+### Do I need to run a command to convert Markdown to HTML?
+
+No extra command is required. As long as you run the Nuxt dev server (`bun run dev`) or build the site (`bun run build`), the filesystem-based API reads the Markdown files, converts them to HTML, and serves them to the list/detail pages automatically. Just save the `.md` file and refresh the page.
