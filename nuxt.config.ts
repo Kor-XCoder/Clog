@@ -4,9 +4,14 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ['@nuxtjs/tailwindcss'],
   srcDir: 'app',
+  runtimeConfig: {
+    public: {
+      siteUrl: "https://coder.ac",
+    },
+  },
   nitro: {
     prerender: {
-      routes: ['/blog'],
+      routes: ['/blog', '/sitemap.xml', '/robots.txt'],
     }
   }
 })
