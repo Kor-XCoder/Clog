@@ -6,7 +6,7 @@ export default defineNuxtConfig({
   srcDir: 'app',
   nitro: {
     prerender: {
-      routes: ['/blog', '/sitemap.xml', '/rss.xml'],
+      routes: ['/blog'],
     }
   }
 })
