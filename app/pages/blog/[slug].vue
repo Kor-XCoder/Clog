@@ -262,20 +262,24 @@ const formatDate = (value?: string) => {
             >
               <p class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">목차</p>
               <nav v-if="headings.length > 0" class="mt-3 text-sm">
-                <ul class="space-y-1">
+                <ul class="space-y-0.5">
                   <li v-for="heading in headings" :key="heading.id">
                     <a
                       :href="`#${heading.id}`"
                       @click.prevent="scrollToHeading(heading.id)"
-                      class="group relative block rounded-lg py-2 text-left text-slate-600 transition hover:text-primary-600 dark:text-slate-300 dark:hover:text-primary-300"
+                      class="group relative block rounded-lg py-1.5 text-left text-slate-600 transition hover:text-primary-600 dark:text-slate-300 dark:hover:text-primary-300"
                       :class="isHeadingVisible(heading.id) ? 'font-semibold text-primary-600 dark:text-primary-300' : ''"
                       :style="{ paddingLeft: getPaddingLeft(heading.level) }"
                       :aria-current="isHeadingVisible(heading.id) ? 'true' : undefined"
                     >
                       <span
                         aria-hidden="true"
-                        class="absolute top-1 bottom-1 w-1 rounded-full transition-colors group-hover:bg-primary-200/70 dark:group-hover:bg-primary-500/40"
-                        :class="isHeadingVisible(heading.id) ? 'bg-primary-500' : 'bg-transparent'"
+                        class="absolute top-1 bottom-1 w-1 rounded-full transition-all duration-300 ease-out group-hover:bg-primary-200/70 group-hover:translate-x-0 group-hover:opacity-100 dark:group-hover:bg-primary-500/40"
+                        :class="
+                          isHeadingVisible(heading.id)
+                            ? 'translate-x-0 bg-primary-500 opacity-100'
+                            : '-translate-x-2 bg-primary-500/20 opacity-0'
+                        "
                         :style="{ left: getIndicatorOffset(heading.level) }"
                       />
                       <span class="block leading-snug">{{ heading.title }}</span>
