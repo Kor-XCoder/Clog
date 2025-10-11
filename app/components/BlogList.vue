@@ -79,6 +79,7 @@ type BlogPost = {
   date?: string
   path: string
   tags?: string[]
+  coverImage?: string
 }
 
 const posts = useState<BlogPost[]>('home-blog-posts', () => [])

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useAsyncData, useRoute } from '#app'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useAsyncData, useHead, useRoute, useRuntimeConfig, useSeoMeta } from '#imports'
 import { MdPreview } from 'md-editor-v3';
 import 'md-editor-v3/lib/preview.css';
-import { sanitizeLinks } from '~/utils/sanitize';
 
 interface BlogPost {
   title: string
@@ -12,7 +11,14 @@ interface BlogPost {
   author?: string
   date?: string
   tags?: string[]
+  coverImage?: string
   content: string
+}
+
+interface HeadingInfo {
+  id: string
+  level: number
+  title: string
 }
 
 const route = useRoute()
@@ -26,8 +32,314 @@ const { data: post, pending, error } = await useAsyncData<BlogPost>(
   }
 )
 
+const runtimeConfig = useRuntimeConfig()
+const siteName = 'CLog'
+
+const siteUrl = computed(() => runtimeConfig.public?.siteUrl?.replace(/\/$/, '') ?? '')
+
+const canonicalUrl = computed(() => {
+  if (!siteUrl.value) return ''
+  try {
+    return new URL(`/blog/${slug.value}`, siteUrl.value).toString()
+  } catch (error) {
+    console.warn('[blog] Failed to create canonical url', error)
+    return ''
+  }
+})
+
+const socialImage = computed(() => {
+  const src = post.value?.coverImage
+  if (!src) return ''
+  if (/^https?:\/\//i.test(src)) {
+    return src
+  }
+
+  const base = siteUrl.value
+  if (!base) {
+    return src
+  }
+
+  try {
+    const path = src.startsWith('/') ? src : `/${src}`
+    return new URL(path, base).toString()
+  } catch (error) {
+    console.warn('[blog] Failed to resolve social image url', error)
+    return src
+  }
+})
+
+const pageTitle = computed(() =>
+  post.value?.title ? `${post.value.title} | ${siteName}` : `${siteName} 블로그`
+)
+
+const pageDescription = computed(
+  () => post.value?.description ?? post.value?.subtitle ?? ''
+)
+
+useSeoMeta(() => ({
+  title: pageTitle.value,
+  description: pageDescription.value || undefined,
+  ogTitle: post.value?.title ?? siteName,
+  ogDescription: pageDescription.value || undefined,
+  ogType: 'article',
+  ogUrl: canonicalUrl.value || undefined,
+  ogImage: socialImage.value || undefined,
+  ogImageAlt: post.value?.title ?? undefined,
+  ogSiteName: siteName,
+  twitterCard: socialImage.value ? 'summary_large_image' : 'summary',
+  twitterTitle: post.value?.title ?? undefined,
+  twitterDescription: pageDescription.value || undefined,
+  twitterImage: socialImage.value || undefined,
+}))
+
+useHead(() => {
+  const meta: Array<{ name?: string; property?: string; content: string }> = []
+
+  if (post.value?.date) {
+    meta.push({ property: 'article:published_time', content: post.value.date })
+  }
+
+  if (post.value?.tags?.length) {
+    post.value.tags.forEach((tag) => {
+      meta.push({ property: 'article:tag', content: tag })
+    })
+  }
+
+  const links = canonicalUrl.value
+    ? [{ rel: 'canonical', href: canonicalUrl.value }]
+    : []
+
+  return {
+    link: links,
+    meta,
+  }
+})
+
 const previewId = 'blog-post-preview'
-const catalogScrollElement = 'html'
+
+const previewWrapper = ref<HTMLElement | null>(null)
+const headings = ref<HeadingInfo[]>([])
+const visibleHeadingIdSet = ref(new Set<string>())
+
+const BASE_SCROLL_OFFSET = 16
+const INDICATOR_GAP_REM = 0.25
+const INDICATOR_OVERLAP_REM = 0.125
+
+let intersectionObserver: IntersectionObserver | null = null
+
+const resetObserver = () => {
+  if (intersectionObserver) {
+    intersectionObserver.disconnect()
+    intersectionObserver = null
+  }
+}
+
+const normalizeSlug = (text: string) => {
+  const base = text
+    .trim()
+    .toLowerCase()
+    .replace(/[!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+
+  return base || 'heading'
+}
+
+const createSlugFromText = (text: string, counts: Map<string, number>) => {
+  const base = normalizeSlug(text)
+  const count = counts.get(base) ?? 0
+  counts.set(base, count + 1)
+  if (count === 0) {
+    return base
+  }
+  return `${base}-${count}`
+}
+
+const getPaddingLeft = (level: number) => {
+  const offset = 1 + Math.max(0, level - 1) * 0.75
+  return `${offset}rem`
+}
+
+const getIndicatorOffset = (level: number) => {
+  const offset = Math.max(0, level - 1) * 0.75
+  return `${offset}rem`
+}
+
+const isHeadingVisible = (id: string) => visibleHeadingIdSet.value.has(id)
+
+const getScrollOffset = () => {
+  if (!import.meta.client) return BASE_SCROLL_OFFSET
+  const stickyHeader = document.querySelector<HTMLElement>('header.sticky')
+  if (!stickyHeader) {
+    return BASE_SCROLL_OFFSET
+  }
+
+  const styles = window.getComputedStyle(stickyHeader)
+  const marginBottom = parseFloat(styles.marginBottom || '0')
+  return stickyHeader.getBoundingClientRect().height + marginBottom + BASE_SCROLL_OFFSET
+}
+
+const prefersReducedMotion = () => {
+  if (!import.meta.client) return false
+  if (!('matchMedia' in window)) {
+    return false
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+const scrollToHeading = (id: string) => {
+  if (!import.meta.client) return
+  const target = document.getElementById(id)
+  if (!target) return
+
+  const scrollOffset = getScrollOffset()
+  const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - scrollOffset)
+  const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth'
+  window.scrollTo({ top, behavior })
+
+  if (history.replaceState) {
+    history.replaceState(null, '', `#${id}`)
+  }
+}
+
+const getIndicatorStyle = (heading: HeadingInfo, index: number) => {
+  const gap = `${INDICATOR_GAP_REM}rem`
+  const overlap = `-${INDICATOR_OVERLAP_REM}rem`
+
+  const isVisible = visibleHeadingIdSet.value.has(heading.id)
+  const previousHeading = index > 0 ? headings.value[index - 1] : null
+  const nextHeading = index < headings.value.length - 1 ? headings.value[index + 1] : null
+
+  const prevVisible =
+    isVisible &&
+    previousHeading?.level === heading.level &&
+    (previousHeading ? visibleHeadingIdSet.value.has(previousHeading.id) : false)
+
+  const nextVisible =
+    isVisible &&
+    nextHeading?.level === heading.level &&
+    (nextHeading ? visibleHeadingIdSet.value.has(nextHeading.id) : false)
+
+  return {
+    left: getIndicatorOffset(heading.level),
+    top: prevVisible ? overlap : gap,
+    bottom: nextVisible ? overlap : gap,
+    borderTopLeftRadius: prevVisible ? '0px' : '9999px',
+    borderTopRightRadius: prevVisible ? '0px' : '9999px',
+    borderBottomLeftRadius: nextVisible ? '0px' : '9999px',
+    borderBottomRightRadius: nextVisible ? '0px' : '9999px',
+  }
+}
+
+const collectHeadings = async () => {
+  if (!import.meta.client) return
+  await nextTick()
+  const container = previewWrapper.value
+  if (!container) return
+
+  const slugCounts = new Map<string, number>()
+  const nextHeadings: HeadingInfo[] = []
+  const observedElements: HTMLElement[] = []
+
+  const scrollOffset = getScrollOffset()
+
+  container.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((element) => {
+    const text = element.textContent?.trim()
+    if (!text) return
+
+    const level = Number(element.tagName.replace('H', ''))
+    if (!Number.isFinite(level)) return
+
+    if (!element.id) {
+      element.id = createSlugFromText(text, slugCounts)
+    }
+
+    element.style.scrollMarginTop = `${scrollOffset}px`
+
+    nextHeadings.push({
+      id: element.id,
+      level,
+      title: text,
+    })
+    observedElements.push(element)
+  })
+
+  headings.value = nextHeadings
+  visibleHeadingIdSet.value = new Set<string>()
+
+  resetObserver()
+
+  if (observedElements.length === 0) {
+    return
+  }
+
+  if (!('IntersectionObserver' in window)) {
+    headings.value = nextHeadings
+    visibleHeadingIdSet.value = new Set(nextHeadings.map((heading) => heading.id))
+    return
+  }
+
+  intersectionObserver = new IntersectionObserver(
+    (entries) => {
+      const current = new Set(visibleHeadingIdSet.value)
+      entries.forEach((entry) => {
+        const target = entry.target as HTMLElement
+        if (!target.id) return
+        const isVisible = entry.isIntersecting && entry.intersectionRatio > 0
+        if (isVisible) {
+          current.add(target.id)
+        } else {
+          current.delete(target.id)
+        }
+      })
+      visibleHeadingIdSet.value = current
+    },
+    {
+      root: null,
+      threshold: [0, 0.1],
+    }
+  )
+
+  observedElements.forEach((element) => {
+    intersectionObserver?.observe(element)
+  })
+
+  requestAnimationFrame(() => {
+    const current = new Set<string>()
+    observedElements.forEach((element) => {
+      const rect = element.getBoundingClientRect()
+      const isVisible = rect.top < window.innerHeight && rect.bottom > 0
+      if (isVisible) {
+        current.add(element.id)
+      }
+    })
+    if (current.size > 0) {
+      visibleHeadingIdSet.value = current
+    }
+  })
+}
+
+let stopHeadingsWatch: (() => void) | null = null
+
+onMounted(() => {
+  if (!import.meta.client) return
+  collectHeadings()
+  stopHeadingsWatch = watch(
+    () => post.value?.content,
+    () => {
+      collectHeadings()
+    }
+  )
+})
+
+onBeforeUnmount(() => {
+  resetObserver()
+  if (stopHeadingsWatch) {
+    stopHeadingsWatch()
+    stopHeadingsWatch = null
+  }
+})
 
 const hasHeadings = computed(() => {
   const content = post.value?.content ?? ''
@@ -76,7 +388,7 @@ const formatDate = (value?: string) => {
 
       <ClientOnly fallback-tag="div" fallback="">
         <div class="mt-8 flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12 xl:gap-16">
-          <div class="flex-1">
+          <div ref="previewWrapper" class="flex-1">
             <MdPreview
               :id="previewId"
               :editorId="previewId"
@@ -95,11 +407,32 @@ const formatDate = (value?: string) => {
               class="max-h-[calc(100vh-6rem)] overflow-auto rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
             >
               <p class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">목차</p>
-              <MdCatalog
-                class="mt-3 text-sm"
-                :editorId="previewId"
-                :scrollElement="catalogScrollElement"
-              />
+              <nav v-if="headings.length > 0" class="mt-3 text-sm">
+                <ul class="space-y-0.5">
+                  <li v-for="(heading, index) in headings" :key="heading.id">
+                    <a
+                      :href="`#${heading.id}`"
+                      @click.prevent="scrollToHeading(heading.id)"
+                      class="group relative block rounded-lg py-1.5 text-left text-slate-600 transition hover:text-primary-600 dark:text-slate-300 dark:hover:text-primary-300"
+                      :class="isHeadingVisible(heading.id) ? 'font-semibold text-primary-600 dark:text-primary-300' : ''"
+                      :style="{ paddingLeft: getPaddingLeft(heading.level) }"
+                      :aria-current="isHeadingVisible(heading.id) ? 'true' : undefined"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="absolute w-1 rounded-full transition-all duration-300 ease-out group-hover:bg-primary-200/70 group-hover:translate-x-0 group-hover:opacity-100 dark:group-hover:bg-primary-500/40"
+                        :class="
+                          isHeadingVisible(heading.id)
+                            ? 'translate-x-0 bg-primary-500 opacity-100'
+                            : '-translate-x-2 bg-primary-500/20 opacity-0'
+                        "
+                        :style="getIndicatorStyle(heading, index)"
+                      />
+                      <span class="block leading-snug">{{ heading.title }}</span>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
             </div>
           </aside>
         </div>
