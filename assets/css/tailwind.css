@@ -72,6 +72,11 @@
 
 .md-editor-preview ul li {
   list-style-type: disc !important;
+  color: inherit;
+}
+
+.md-editor-preview ul li::marker {
+  color: #000 !important;
 }
 
 .md-editor-catalog {
