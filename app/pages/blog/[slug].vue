@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAsyncData, useHead, useRoute, useRuntimeConfig, useSeoMeta } from '#imports'
 import { MdPreview } from 'md-editor-v3';
 import 'md-editor-v3/lib/preview.css';
+import { sanitizeLinks } from '~/utils/sanitize';
 
 interface BlogPost {
   title: string
@@ -394,6 +395,7 @@ const formatDate = (value?: string) => {
               :editorId="previewId"
               class="prose prose-lg prose-slate max-w-none dark:prose-invert"
               :model-value="post.content"
+              :sanitize="sanitizeLinks"
               preview-theme="github"
               language="ko-KR"
             />
