@@ -12,16 +12,15 @@
 
     <header class="space-y-3">
       <p class="text-sm font-semibold uppercase tracking-wide text-primary-600">Highlights</p>
-      <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-50">수상 경력 &amp; 프로젝트</h1>
+      <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-50">수상 실적 &amp; 프로젝트</h1>
       <p class="text-base text-slate-600 dark:text-slate-300">
-        한눈에 확인할 수 있도록 수상 실적과 대표 프로젝트를 정리했습니다. 아래 데이터만 수정하면 내용을 손쉽게 변경할 수 있어요.
+        수상 실적 및 프로젝트 기록입니다.
       </p>
     </header>
 
     <section class="space-y-6">
       <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">수상 경력</h2>
-        <span class="text-xs font-semibold uppercase tracking-widest text-primary-500">업데이트 가능</span>
+        <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">수상 실적</h2>
       </div>
 
       <ul class="grid gap-4 md:grid-cols-2">
@@ -58,7 +57,6 @@
     <section class="space-y-6">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">프로젝트</h2>
-        <span class="text-xs font-semibold uppercase tracking-widest text-primary-500">업데이트 가능</span>
       </div>
 
       <ul class="grid gap-4 md:grid-cols-2">
@@ -88,7 +86,7 @@
             </div>
           </div>
           <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ project.description }}</p>
-          <ul v-if="project.highlights?.length" class="space-y-2 text-sm text-slate-500 dark:text-slate-400">
+          <ul v-if="project.highlights?.length" class="space-y-2 text-sm text-slate-700 dark:text-white">
             <li
               v-for="highlight in project.highlights"
               :key="highlight"
@@ -120,88 +118,68 @@
 <script setup lang="ts">
 const awards = [
   {
-    title: '글로벌 해커톤 최우수상',
-    date: '2024.03',
-    description: '전 세계 200여 팀이 참가한 글로벌 해커톤에서 실시간 협업 플랫폼을 개발하여 최우수상을 수상했습니다.',
+    title: 'KOI 2021, 2023 2차대회 동상',
+    date: '2021, 2023',
+    description: '한국정보올림피아드(KOI) 2021년 초등부, 2023년 중등부 2차 대회에서 각각 동상을 수상했습니다.',
     badge: '🏆',
-    tag: 'Team of 4',
+    // tag: 'Team of 4',
   },
   {
-    title: 'AI 서비스 아이디어 공모전 우수상',
-    date: '2023.11',
-    description: '데이터 라벨링 자동화를 주제로 한 AI 서비스 제안서를 발표하여 창의성과 실현 가능성을 인정받았습니다.',
+    title: 'NYPC 2022 본선 진출 (Top 16)',
+    date: '2022',
+    description: '넥슨에서 주최한 NYPC 2022(1214 부문)에 참가하여 예선 16등 안에 들어 본선에 진출했습니다.',
     badge: '✨',
-    tag: 'AI',
-  },
-  {
-    title: '교내 캡스톤 디자인 금상',
-    date: '2023.06',
-    description: 'IoT 센서를 활용한 실내 환경 모니터링 시스템을 구현하여 금상을 수상했습니다.',
-    badge: '🥇',
-  },
-  {
-    title: '오픈소스 공헌상',
-    date: '2022.12',
-    description: '커뮤니티 주도 오픈소스 프로젝트에 기여하여 커뮤니티 운영진으로부터 공로를 인정받았습니다.',
-    badge: '🌟',
+    // tag: 'AI',
   },
 ]
 
 const projects = [
   {
-    title: 'Clog 플랫폼 리뉴얼',
-    period: '2024.01 - 진행 중',
-    description: 'Nuxt 3와 Tailwind CSS 기반으로 블로그 플랫폼을 전면 개편하여 콘텐츠 작성 경험과 성능을 개선했습니다.',
+    title: '디미플랜 : Dimiplan',
+    period: '2025.03 - 진행 중',
+    description: 'AI 기반 학습 플랫폼으로, Vue.js와 Go를 사용해 개발 중입니다.',
     highlights: [
-      'SSG와 ISR을 혼합 적용하여 초기 로딩 속도를 40% 이상 개선',
-      'Markdown 기반 콘텐츠 파이프라인 구축 및 자동 배포 워크플로우 설정',
-      '다크 모드 지원과 접근성 향상 작업을 진행',
+      'https://dimiplan.com',
+      'SSE(Server-Sent Events)를 활용한 실시간 AI 응답 스트리밍 구현',
+      '다크 모드 지원과 반응형 디자인 적용',
     ],
     badge: '🚀',
     status: 'In progress',
     links: [
-      { label: 'GitHub', href: 'https://github.com/Kor-XCoder/clog' },
+      { label: 'GitHub', href: 'https://github.com/Dimiplan/Dimiplan' },
+      { label: 'Website', href: 'https://dimiplan.com' },
     ],
   },
   {
-    title: '실시간 협업 화상회의 서비스',
-    period: '2023.07 - 2023.12',
-    description: 'WebRTC와 WebSocket을 사용해 최대 16명이 동시에 화상회의와 화이트보드를 사용할 수 있는 협업 툴을 개발했습니다.',
+    title: 'Halogen',
+    period: '2025.06 - 진행 중',
+    description: 'C++에서 사용할 수 있는 인공지능 학습 라이브러리를 개발하고 있습니다.',
     highlights: [
-      'P2P 연결 상태를 시각화한 대시보드 제공',
-      'AI 기반 노이즈 캔슬링 기능을 도입하여 음성 품질 개선',
-      'Docker 기반 배포 자동화 파이프라인 구축',
+      '고성능 수치 계산을 위한 텐서 연산 라이브러리 구현',
+      'CUDA를 활용한 GPU 가속 지원',
+      '계산 그래프 구조로 신경망 모델 구성',
     ],
-    badge: '💬',
-    status: 'Released',
+    badge: '🧪',
+    status: 'In progress',
     links: [
-      { label: 'Demo', href: 'https://example.com/demo' },
-      { label: 'Case Study', href: 'https://example.com/case-study' },
+      { label: 'Github', href: 'https://github.com/My-Life-for-KAIST/Halogen' },
     ],
   },
   {
-    title: '스마트 홈 데이터 허브',
-    period: '2022.09 - 2023.02',
-    description: '다양한 IoT 기기 데이터를 통합 관리할 수 있는 대시보드를 개발하여 사용자가 기기 상태를 직관적으로 확인할 수 있도록 했습니다.',
+    title: 'NoMoreDeepfake',
+    period: '2025.04',
+    description: 'CNN 기반 딥페이크 탐지 모델을 개발하여 이미지 내 딥페이크 여부를 판별하는 웹 애플리케이션을 제작했습니다.',
     highlights: [
-      'MQTT 기반 실시간 데이터 스트리밍 처리',
-      '사용자 맞춤형 자동화 시나리오 제공',
-      '사용자 행동 데이터 분석 리포트 생성',
+      'EfficientNet-B4 아키텍처를 활용한 모델 설계',
+      'Torch를 사용한 데이터 전처리 및 증강, 학습',
+      'Vue.js과 FastAPI를 사용한 프론트엔드 및 백엔드 개발',
     ],
-    badge: '🏠',
-    status: 'Released',
-  },
-  {
-    title: '머신러닝 모델 서빙 파이프라인',
-    period: '2021.12 - 2022.06',
-    description: '쿠버네티스와 Kubeflow를 활용해 모델 학습부터 배포까지 자동화한 엔드투엔드 ML 파이프라인을 구축했습니다.',
-    highlights: [
-      '모델 버저닝 및 롤백 전략 마련',
-      'CI/CD 파이프라인과 연동하여 배포 자동화',
-      '사용량 기반 오토스케일링 구성',
+    badge: '🛡️',
+    status: 'Not Available',
+    links: [
+      { label: 'Github', href: 'https://github.com/Kor-XCoder/NoMoreDeepfake' },
     ],
-    badge: '🤖',
-    status: 'Stable',
   },
+  
 ]
 </script>
