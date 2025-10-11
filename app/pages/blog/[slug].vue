@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useAsyncData, useRoute } from '#app'
+import { MdPreview } from 'md-editor-v3';
+import 'md-editor-v3/lib/preview.css';
+import { sanitizeLinks } from '~/utils/sanitize';
 
 interface BlogPost {
   title: string

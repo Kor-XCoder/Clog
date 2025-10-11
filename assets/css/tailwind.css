@@ -16,8 +16,8 @@
 }
 
 .md-editor-preview a {
-  color: inherit;
-  text-decoration: underline;
+  color: #4f46e5 !important;
+  text-decoration: underline !important;
 }
 /* 
 .md-editor-preview pre,
