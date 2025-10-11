@@ -127,8 +127,15 @@ const getIndicatorStyle = (heading: HeadingInfo, index: number) => {
   const previousHeading = index > 0 ? headings.value[index - 1] : null
   const nextHeading = index < headings.value.length - 1 ? headings.value[index + 1] : null
 
-  const prevVisible = isVisible && previousHeading ? visibleHeadingIdSet.value.has(previousHeading.id) : false
-  const nextVisible = isVisible && nextHeading ? visibleHeadingIdSet.value.has(nextHeading.id) : false
+  const prevVisible =
+    isVisible &&
+    previousHeading?.level === heading.level &&
+    (previousHeading ? visibleHeadingIdSet.value.has(previousHeading.id) : false)
+
+  const nextVisible =
+    isVisible &&
+    nextHeading?.level === heading.level &&
+    (nextHeading ? visibleHeadingIdSet.value.has(nextHeading.id) : false)
 
   return {
     left: getIndicatorOffset(heading.level),
