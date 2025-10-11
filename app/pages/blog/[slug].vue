@@ -37,6 +37,10 @@ const previewWrapper = ref<HTMLElement | null>(null)
 const headings = ref<HeadingInfo[]>([])
 const visibleHeadingIdSet = ref(new Set<string>())
 
+const BASE_SCROLL_OFFSET = 16
+const INDICATOR_GAP_REM = 0.25
+const INDICATOR_OVERLAP_REM = 0.125
+
 let intersectionObserver: IntersectionObserver | null = null
 
 const resetObserver = () => {
@@ -80,13 +84,60 @@ const getIndicatorOffset = (level: number) => {
 
 const isHeadingVisible = (id: string) => visibleHeadingIdSet.value.has(id)
 
+const getScrollOffset = () => {
+  if (!import.meta.client) return BASE_SCROLL_OFFSET
+  const stickyHeader = document.querySelector<HTMLElement>('header.sticky')
+  if (!stickyHeader) {
+    return BASE_SCROLL_OFFSET
+  }
+
+  const styles = window.getComputedStyle(stickyHeader)
+  const marginBottom = parseFloat(styles.marginBottom || '0')
+  return stickyHeader.getBoundingClientRect().height + marginBottom + BASE_SCROLL_OFFSET
+}
+
+const prefersReducedMotion = () => {
+  if (!import.meta.client) return false
+  if (!('matchMedia' in window)) {
+    return false
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 const scrollToHeading = (id: string) => {
   if (!import.meta.client) return
   const target = document.getElementById(id)
   if (!target) return
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+  const scrollOffset = getScrollOffset()
+  const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - scrollOffset)
+  const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth'
+  window.scrollTo({ top, behavior })
+
   if (history.replaceState) {
     history.replaceState(null, '', `#${id}`)
+  }
+}
+
+const getIndicatorStyle = (heading: HeadingInfo, index: number) => {
+  const gap = `${INDICATOR_GAP_REM}rem`
+  const overlap = `-${INDICATOR_OVERLAP_REM}rem`
+
+  const isVisible = visibleHeadingIdSet.value.has(heading.id)
+  const previousHeading = index > 0 ? headings.value[index - 1] : null
+  const nextHeading = index < headings.value.length - 1 ? headings.value[index + 1] : null
+
+  const prevVisible = isVisible && previousHeading ? visibleHeadingIdSet.value.has(previousHeading.id) : false
+  const nextVisible = isVisible && nextHeading ? visibleHeadingIdSet.value.has(nextHeading.id) : false
+
+  return {
+    left: getIndicatorOffset(heading.level),
+    top: prevVisible ? overlap : gap,
+    bottom: nextVisible ? overlap : gap,
+    borderTopLeftRadius: prevVisible ? '0px' : '9999px',
+    borderTopRightRadius: prevVisible ? '0px' : '9999px',
+    borderBottomLeftRadius: nextVisible ? '0px' : '9999px',
+    borderBottomRightRadius: nextVisible ? '0px' : '9999px',
   }
 }
 
@@ -100,6 +151,8 @@ const collectHeadings = async () => {
   const nextHeadings: HeadingInfo[] = []
   const observedElements: HTMLElement[] = []
 
+  const scrollOffset = getScrollOffset()
+
   container.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((element) => {
     const text = element.textContent?.trim()
     if (!text) return
@@ -110,6 +163,8 @@ const collectHeadings = async () => {
     if (!element.id) {
       element.id = createSlugFromText(text, slugCounts)
     }
+
+    element.style.scrollMarginTop = `${scrollOffset}px`
 
     nextHeadings.push({
       id: element.id,
@@ -263,7 +318,7 @@ const formatDate = (value?: string) => {
               <p class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">목차</p>
               <nav v-if="headings.length > 0" class="mt-3 text-sm">
                 <ul class="space-y-0.5">
-                  <li v-for="heading in headings" :key="heading.id">
+                  <li v-for="(heading, index) in headings" :key="heading.id">
                     <a
                       :href="`#${heading.id}`"
                       @click.prevent="scrollToHeading(heading.id)"
@@ -274,13 +329,13 @@ const formatDate = (value?: string) => {
                     >
                       <span
                         aria-hidden="true"
-                        class="absolute top-1 bottom-1 w-1 rounded-full transition-all duration-300 ease-out group-hover:bg-primary-200/70 group-hover:translate-x-0 group-hover:opacity-100 dark:group-hover:bg-primary-500/40"
+                        class="absolute w-1 rounded-full transition-all duration-300 ease-out group-hover:bg-primary-200/70 group-hover:translate-x-0 group-hover:opacity-100 dark:group-hover:bg-primary-500/40"
                         :class="
                           isHeadingVisible(heading.id)
                             ? 'translate-x-0 bg-primary-500 opacity-100'
                             : '-translate-x-2 bg-primary-500/20 opacity-0'
                         "
-                        :style="{ left: getIndicatorOffset(heading.level) }"
+                        :style="getIndicatorStyle(heading, index)"
                       />
                       <span class="block leading-snug">{{ heading.title }}</span>
                     </a>
