@@ -5,6 +5,7 @@ author: "@Kor-XCoder"
 # description: ""
 date: 2025-10-10
 tags: ["Vue.js","Go", "Web", "Dev-Log"]
+coverImage: "https://github.com/Kor-XCoder/clog-image/blob/main/tag-back/image.png?raw=true"
 ---
 
 [결과물 레포지토리 링크](https://github.com/Kor-XCoder/tag-back)  

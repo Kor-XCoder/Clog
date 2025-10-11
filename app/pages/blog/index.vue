@@ -10,6 +10,7 @@ interface BlogPostMeta {
   path: string
   slug: string
   tags?: string[]
+  coverImage?: string
 }
 
 const { data: posts, pending, error } = await useAsyncData<BlogPostMeta[]>(

@@ -14,6 +14,7 @@ export interface BlogPostMeta {
   author?: string
   date?: string
   tags?: string[]
+  coverImage?: string
   slug: string
   path: string
 }
@@ -103,6 +104,7 @@ const parseMarkdown = async (slug: string): Promise<BlogPost> => {
     author: data.author,
     date: data.date ? new Date(data.date).toISOString() : undefined,
     tags: Array.isArray(data.tags) ? data.tags : undefined,
+    coverImage: typeof data.coverImage === 'string' ? data.coverImage : undefined,
     slug,
     path: `/blog/${slug}`,
   }

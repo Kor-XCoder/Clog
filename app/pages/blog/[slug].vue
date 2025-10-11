@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useAsyncData, useRoute } from '#app'
+import { useAsyncData, useHead, useRoute, useRuntimeConfig, useSeoMeta } from '#imports'
 import { MdPreview } from 'md-editor-v3';
 import 'md-editor-v3/lib/preview.css';
 
@@ -11,6 +11,7 @@ interface BlogPost {
   author?: string
   date?: string
   tags?: string[]
+  coverImage?: string
   content: string
 }
 
@@ -30,6 +31,89 @@ const { data: post, pending, error } = await useAsyncData<BlogPost>(
     watch: [slug],
   }
 )
+
+const runtimeConfig = useRuntimeConfig()
+const siteName = 'CLog'
+
+const siteUrl = computed(() => runtimeConfig.public?.siteUrl?.replace(/\/$/, '') ?? '')
+
+const canonicalUrl = computed(() => {
+  if (!siteUrl.value) return ''
+  try {
+    return new URL(`/blog/${slug.value}`, siteUrl.value).toString()
+  } catch (error) {
+    console.warn('[blog] Failed to create canonical url', error)
+    return ''
+  }
+})
+
+const socialImage = computed(() => {
+  const src = post.value?.coverImage
+  if (!src) return ''
+  if (/^https?:\/\//i.test(src)) {
+    return src
+  }
+
+  const base = siteUrl.value
+  if (!base) {
+    return src
+  }
+
+  try {
+    const path = src.startsWith('/') ? src : `/${src}`
+    return new URL(path, base).toString()
+  } catch (error) {
+    console.warn('[blog] Failed to resolve social image url', error)
+    return src
+  }
+})
+
+const pageTitle = computed(() =>
+  post.value?.title ? `${post.value.title} | ${siteName}` : `${siteName} 블로그`
+)
+
+const pageDescription = computed(
+  () => post.value?.description ?? post.value?.subtitle ?? ''
+)
+
+useSeoMeta(() => ({
+  title: pageTitle.value,
+  description: pageDescription.value || undefined,
+  ogTitle: post.value?.title ?? siteName,
+  ogDescription: pageDescription.value || undefined,
+  ogType: 'article',
+  ogUrl: canonicalUrl.value || undefined,
+  ogImage: socialImage.value || undefined,
+  ogImageAlt: post.value?.title ?? undefined,
+  ogSiteName: siteName,
+  twitterCard: socialImage.value ? 'summary_large_image' : 'summary',
+  twitterTitle: post.value?.title ?? undefined,
+  twitterDescription: pageDescription.value || undefined,
+  twitterImage: socialImage.value || undefined,
+}))
+
+useHead(() => {
+  const meta: Array<{ name?: string; property?: string; content: string }> = []
+
+  if (post.value?.date) {
+    meta.push({ property: 'article:published_time', content: post.value.date })
+  }
+
+  if (post.value?.tags?.length) {
+    post.value.tags.forEach((tag) => {
+      meta.push({ property: 'article:tag', content: tag })
+    })
+  }
+
+  const links = canonicalUrl.value
+    ? [{ rel: 'canonical', href: canonicalUrl.value }]
+    : []
+
+  return {
+    link: links,
+    meta,
+  }
+})
 
 const previewId = 'blog-post-preview'
 
