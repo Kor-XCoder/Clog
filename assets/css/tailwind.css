@@ -5,7 +5,11 @@
 @tailwind utilities;
 
 .md-editor-preview,
-.md-editor-preview .md-preview-wrapper {
+.md-editor-preview .md-preview-wrapper,
+.md-editor-preview .md-editor-preview-wrapper,
+.md-editor-preview .md-preview,
+.md-editor-preview .md-editor-preview-wrapper .md-preview,
+.md-editor-preview .md-preview-wrapper .md-preview {
   background-color: transparent !important;
   color: inherit;
   font-family: inherit;
@@ -71,53 +75,65 @@
 }
 
 .md-editor-catalog {
-  --md-color: #4f46e5;
-  --md-hover-color: #4338ca;
-  --md-bk-color: rgba(99, 102, 241, 0.08);
-  --md-bk-color-outstand: rgba(79, 70, 229, 0.12);
-  --md-bk-hover-color: rgba(99, 102, 241, 0.16);
-  --md-border-color: rgba(99, 102, 241, 0.18);
-  --md-border-hover-color: rgba(79, 70, 229, 0.35);
-  --md-border-active-color: rgba(79, 70, 229, 0.55);
-  --md-scrollbar-thumb-color: rgba(79, 70, 229, 0.35);
-  --md-scrollbar-thumb-hover-color: rgba(79, 70, 229, 0.5);
-  --md-scrollbar-thumb-active-color: rgba(55, 48, 163, 0.55);
+  color: #0f172a !important;
+  --md-color: #0f172a;
+  --md-hover-color: #1f2937;
+  --md-bk-color: transparent;
+  --md-bk-color-outstand: rgba(15, 23, 42, 0.06);
+  --md-bk-hover-color: rgba(15, 23, 42, 0.08);
+  --md-border-color: rgba(15, 23, 42, 0.08);
+  --md-border-hover-color: rgba(15, 23, 42, 0.16);
+  --md-border-active-color: rgba(79, 70, 229, 0.45);
+  --md-scrollbar-thumb-color: rgba(15, 23, 42, 0.12);
+  --md-scrollbar-thumb-hover-color: rgba(15, 23, 42, 0.18);
+  --md-scrollbar-thumb-active-color: rgba(15, 23, 42, 0.24);
+}
+
+.md-editor-catalog-link span {
+  color: inherit !important;
+}
+
+.md-editor-catalog-link span:hover {
+  color: #1f2937 !important;
 }
 
 .md-editor-catalog-indicator {
   background-color: #4f46e5 !important;
 }
 
-.md-editor-catalog-link span:hover {
-  color: #4338ca !important;
-}
-
 .md-editor-catalog-active > span {
-  color: #312e81 !important;
+  color: #4f46e5 !important;
+  font-weight: 600;
 }
 
 .dark .md-editor-catalog {
-  --md-color: #c7d2fe;
-  --md-hover-color: #e0e7ff;
-  --md-bk-color: rgba(79, 70, 229, 0.22);
-  --md-bk-color-outstand: rgba(67, 56, 202, 0.28);
-  --md-bk-hover-color: rgba(79, 70, 229, 0.32);
-  --md-border-color: rgba(129, 140, 248, 0.35);
-  --md-border-hover-color: rgba(165, 180, 252, 0.45);
-  --md-border-active-color: rgba(199, 210, 254, 0.6);
-  --md-scrollbar-thumb-color: rgba(129, 140, 248, 0.55);
-  --md-scrollbar-thumb-hover-color: rgba(165, 180, 252, 0.65);
-  --md-scrollbar-thumb-active-color: rgba(199, 210, 254, 0.75);
+  color: rgb(226 232 240 / 1) !important;
+  --md-color: rgb(226 232 240 / 1);
+  --md-hover-color: rgb(241 245 249 / 1);
+  --md-bk-color: transparent;
+  --md-bk-color-outstand: rgba(129, 140, 248, 0.2);
+  --md-bk-hover-color: rgba(129, 140, 248, 0.28);
+  --md-border-color: rgba(148, 163, 184, 0.4);
+  --md-border-hover-color: rgba(165, 180, 252, 0.5);
+  --md-border-active-color: rgba(129, 140, 248, 0.6);
+  --md-scrollbar-thumb-color: rgba(148, 163, 184, 0.45);
+  --md-scrollbar-thumb-hover-color: rgba(165, 180, 252, 0.55);
+  --md-scrollbar-thumb-active-color: rgba(165, 180, 252, 0.65);
 }
 
-.dark .md-editor-catalog-indicator {
-  background-color: #a5b4fc !important;
+.dark .md-editor-catalog-link span {
+  color: inherit !important;
 }
 
 .dark .md-editor-catalog-link span:hover {
-  color: #e0e7ff !important;
+  color: rgb(241 245 249 / 1) !important;
+}
+
+.dark .md-editor-catalog-indicator {
+  background-color: #818cf8 !important;
 }
 
 .dark .md-editor-catalog-active > span {
-  color: #c7d2fe !important;
+  color: #a5b4fc !important;
+  font-weight: 600;
 }

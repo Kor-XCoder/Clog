@@ -88,11 +88,11 @@ const formatDate = (value?: string) => {
           </div>
           <aside
             v-if="hasHeadings"
-            class="lg:w-64 lg:flex-shrink-0"
+            class="lg:w-64 lg:flex-shrink-0 lg:sticky lg:top-24"
             aria-label="본문 목차"
           >
             <div
-              class="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80 lg:sticky lg:top-24"
+              class="max-h-[calc(100vh-6rem)] overflow-auto rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
             >
               <p class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">목차</p>
               <MdCatalog
