@@ -54,6 +54,57 @@
   background-color: oklch(20.5% 0 0);
 }
 
+.md-editor-preview pre {
+  background-color: #0f172a !important;
+  color: rgb(226 232 240 / 1) !important;
+  border-radius: 0.75rem;
+  overflow: auto;
+}
+
+.md-editor-preview pre code {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+
+.md-editor-preview .md-editor-code-block {
+  background-color: #0f172a !important;
+  color: rgb(226 232 240 / 1) !important;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.md-editor-preview .md-editor-code-block pre {
+  background-color: transparent !important;
+  color: inherit !important;
+  border-radius: 0;
+}
+
+.md-editor-preview .md-editor-code-block code {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+
+.md-editor-preview .md-editor-code-block .md-editor-code-top,
+.md-editor-preview .md-editor-code-block .md-editor-code-fold {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  color: rgb(226 232 240 / 1) !important;
+}
+
+.dark .md-editor-preview pre {
+  background-color: #0b1120 !important;
+  color: rgb(226 232 240 / 1) !important;
+}
+
+.dark .md-editor-preview .md-editor-code-block {
+  background-color: #0b1120 !important;
+  color: rgb(226 232 240 / 1) !important;
+}
+
+.dark .md-editor-preview .md-editor-code-block .md-editor-code-top,
+.dark .md-editor-preview .md-editor-code-block .md-editor-code-fold {
+  background-color: rgba(30, 41, 59, 0.85) !important;
+}
+
 .md-editor-preview code {
   font-family: "JetBrains Mono", monospace !important;
   font-optical-sizing: auto !important;
