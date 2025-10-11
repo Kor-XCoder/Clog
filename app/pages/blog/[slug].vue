@@ -43,7 +43,7 @@ const formatDate = (value?: string) => {
 </script>
 
 <template>
-  <main class="mx-auto min-h-screen w-full max-w-6xl px-6 py-12 lg:px-8">
+  <main class="!bg-white mx-auto min-h-screen w-full max-w-6xl px-6 py-12 lg:px-8">
     <NuxtLink
       to="/"
       class="mb-6 inline-flex items-center gap-2 text-sm font-medium text-primary-600 transition hover:text-primary-500 dark:text-primary-300 dark:hover:text-primary-200"

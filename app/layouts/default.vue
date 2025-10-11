@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <div class="min-h-screen !bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
     <NavBar />
     <slot />
   </div>
