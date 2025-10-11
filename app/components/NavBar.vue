@@ -18,6 +18,9 @@
         <NuxtLink to="/blog" class="transition-colors hover:text-primary-600" active-class="text-primary-600">
           블로그
         </NuxtLink>
+        <NuxtLink to="/achievements" class="transition-colors hover:text-primary-600" active-class="text-primary-600">
+          성과
+        </NuxtLink>
         <NuxtLink to="/about" class="transition-colors hover:text-primary-600" active-class="text-primary-600">
           소개
         </NuxtLink>
