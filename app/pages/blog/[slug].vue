@@ -43,7 +43,7 @@ const formatDate = (value?: string) => {
 </script>
 
 <template>
-  <main class="mx-auto min-h-screen w-full max-w-3xl px-6 py-12">
+  <main class="mx-auto min-h-screen w-full max-w-6xl px-6 py-12 lg:px-8">
     <NuxtLink
       to="/"
       class="mb-6 inline-flex items-center gap-2 text-sm font-medium text-primary-600 transition hover:text-primary-500 dark:text-primary-300 dark:hover:text-primary-200"
@@ -75,12 +75,12 @@ const formatDate = (value?: string) => {
       </header>
 
       <ClientOnly fallback-tag="div" fallback="">
-        <div class="mt-8 flex flex-col gap-8 lg:flex-row">
+        <div class="mt-8 flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12 xl:gap-16">
           <div class="flex-1">
             <MdPreview
               :id="previewId"
               :editorId="previewId"
-              class="prose prose-slate max-w-none dark:prose-invert"
+              class="prose prose-lg prose-slate max-w-none dark:prose-invert"
               :model-value="post.content"
               preview-theme="github"
               language="ko-KR"

@@ -11,8 +11,24 @@
   font-family: inherit;
 }
 
+.md-editor-preview {
+  --md-theme-bg-color: transparent !important;
+  --md-theme-bg-color-inset: transparent !important;
+  --md-theme-border-color: rgba(226, 232, 240, 0.6);
+  --md-theme-border-color-inset: rgba(203, 213, 225, 0.8);
+  --md-theme-color: inherit;
+  --md-theme-link-color: #4f46e5;
+  --md-theme-link-hover-color: #4338ca;
+}
+
 .dark .md-editor-preview {
   color: rgb(226 232 240 / 1);
+  --md-theme-bg-color: transparent !important;
+  --md-theme-bg-color-inset: transparent !important;
+  --md-theme-border-color: rgba(51, 65, 85, 0.8);
+  --md-theme-border-color-inset: rgba(30, 41, 59, 0.9);
+  --md-theme-link-color: #a5b4fc;
+  --md-theme-link-hover-color: #c7d2fe;
 }
 
 .md-editor-preview a {
@@ -52,4 +68,56 @@
 
 .md-editor-preview ul li {
   list-style-type: disc !important;
+}
+
+.md-editor-catalog {
+  --md-color: #4f46e5;
+  --md-hover-color: #4338ca;
+  --md-bk-color: rgba(99, 102, 241, 0.08);
+  --md-bk-color-outstand: rgba(79, 70, 229, 0.12);
+  --md-bk-hover-color: rgba(99, 102, 241, 0.16);
+  --md-border-color: rgba(99, 102, 241, 0.18);
+  --md-border-hover-color: rgba(79, 70, 229, 0.35);
+  --md-border-active-color: rgba(79, 70, 229, 0.55);
+  --md-scrollbar-thumb-color: rgba(79, 70, 229, 0.35);
+  --md-scrollbar-thumb-hover-color: rgba(79, 70, 229, 0.5);
+  --md-scrollbar-thumb-active-color: rgba(55, 48, 163, 0.55);
+}
+
+.md-editor-catalog-indicator {
+  background-color: #4f46e5 !important;
+}
+
+.md-editor-catalog-link span:hover {
+  color: #4338ca !important;
+}
+
+.md-editor-catalog-active > span {
+  color: #312e81 !important;
+}
+
+.dark .md-editor-catalog {
+  --md-color: #c7d2fe;
+  --md-hover-color: #e0e7ff;
+  --md-bk-color: rgba(79, 70, 229, 0.22);
+  --md-bk-color-outstand: rgba(67, 56, 202, 0.28);
+  --md-bk-hover-color: rgba(79, 70, 229, 0.32);
+  --md-border-color: rgba(129, 140, 248, 0.35);
+  --md-border-hover-color: rgba(165, 180, 252, 0.45);
+  --md-border-active-color: rgba(199, 210, 254, 0.6);
+  --md-scrollbar-thumb-color: rgba(129, 140, 248, 0.55);
+  --md-scrollbar-thumb-hover-color: rgba(165, 180, 252, 0.65);
+  --md-scrollbar-thumb-active-color: rgba(199, 210, 254, 0.75);
+}
+
+.dark .md-editor-catalog-indicator {
+  background-color: #a5b4fc !important;
+}
+
+.dark .md-editor-catalog-link span:hover {
+  color: #e0e7ff !important;
+}
+
+.dark .md-editor-catalog-active > span {
+  color: #c7d2fe !important;
 }
