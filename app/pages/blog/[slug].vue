@@ -23,6 +23,14 @@ const { data: post, pending, error } = await useAsyncData<BlogPost>(
   }
 )
 
+const previewId = 'blog-post-preview'
+const catalogScrollElement = 'html'
+
+const hasHeadings = computed(() => {
+  const content = post.value?.content ?? ''
+  return /^(#{1,3})\s+/m.test(content)
+})
+
 const formatDate = (value?: string) => {
   if (!value) return ''
   const date = new Date(value)
@@ -64,7 +72,34 @@ const formatDate = (value?: string) => {
       </header>
 
       <ClientOnly fallback-tag="div" fallback="">
-        <MdPreview class="mt-8" :model-value="post.content" preview-theme="github" language="ko-KR" />
+        <div class="mt-8 flex flex-col gap-8 lg:flex-row">
+          <div class="flex-1">
+            <MdPreview
+              :id="previewId"
+              :editorId="previewId"
+              class="prose prose-slate max-w-none dark:prose-invert"
+              :model-value="post.content"
+              preview-theme="github"
+              language="ko-KR"
+            />
+          </div>
+          <aside
+            v-if="hasHeadings"
+            class="lg:w-64 lg:flex-shrink-0"
+            aria-label="본문 목차"
+          >
+            <div
+              class="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/80 lg:sticky lg:top-24"
+            >
+              <p class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">목차</p>
+              <MdCatalog
+                class="mt-3 text-sm"
+                :editorId="previewId"
+                :scrollElement="catalogScrollElement"
+              />
+            </div>
+          </aside>
+        </div>
       </ClientOnly>
     </article>
 
