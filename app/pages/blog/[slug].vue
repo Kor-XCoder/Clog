@@ -121,6 +121,7 @@ const previewId = 'blog-post-preview'
 const previewWrapper = ref<HTMLElement | null>(null)
 const headings = ref<HeadingInfo[]>([])
 const visibleHeadingIdSet = ref(new Set<string>())
+const activeHeadingId = ref<string | null>(null)
 
 const BASE_SCROLL_OFFSET = 16
 const INDICATOR_GAP_REM = 0.25
@@ -168,6 +169,53 @@ const getIndicatorOffset = (level: number) => {
 }
 
 const isHeadingVisible = (id: string) => visibleHeadingIdSet.value.has(id)
+const isHeadingActive = (id: string) => activeHeadingId.value === id
+const shouldHighlightHeading = (id: string) => isHeadingActive(id) || isHeadingVisible(id)
+
+let scheduledFrame: number | null = null
+
+const updateActiveHeading = () => {
+  if (!import.meta.client) return
+  const container = previewWrapper.value
+  if (!container || headings.value.length === 0) {
+    activeHeadingId.value = null
+    return
+  }
+
+  const scrollOffset = getScrollOffset()
+  const scrollPosition = window.scrollY + scrollOffset + 1
+  let current: string | null = null
+
+  for (const heading of headings.value) {
+    const element = document.getElementById(heading.id)
+    if (!element) continue
+
+    const elementTop = window.scrollY + element.getBoundingClientRect().top
+    if (elementTop <= scrollPosition) {
+      current = heading.id
+    } else {
+      break
+    }
+  }
+
+  if (!current && headings.value.length > 0) {
+    current = headings.value[0].id
+  }
+
+  activeHeadingId.value = current
+}
+
+const scheduleActiveHeadingUpdate = () => {
+  if (!import.meta.client) return
+  if (scheduledFrame !== null) {
+    return
+  }
+
+  scheduledFrame = window.requestAnimationFrame(() => {
+    scheduledFrame = null
+    updateActiveHeading()
+  })
+}
 
 const getScrollOffset = () => {
   if (!import.meta.client) return BASE_SCROLL_OFFSET
@@ -194,6 +242,8 @@ const scrollToHeading = (id: string) => {
   const target = document.getElementById(id)
   if (!target) return
 
+  activeHeadingId.value = id
+
   const scrollOffset = getScrollOffset()
   const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - scrollOffset)
   const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth'
@@ -202,25 +252,27 @@ const scrollToHeading = (id: string) => {
   if (history.replaceState) {
     history.replaceState(null, '', `#${id}`)
   }
+
+  scheduleActiveHeadingUpdate()
 }
 
 const getIndicatorStyle = (heading: HeadingInfo, index: number) => {
   const gap = `${INDICATOR_GAP_REM}rem`
   const overlap = `-${INDICATOR_OVERLAP_REM}rem`
 
-  const isVisible = visibleHeadingIdSet.value.has(heading.id)
+  const isVisible = shouldHighlightHeading(heading.id)
   const previousHeading = index > 0 ? headings.value[index - 1] : null
   const nextHeading = index < headings.value.length - 1 ? headings.value[index + 1] : null
 
   const prevVisible =
     isVisible &&
     previousHeading?.level === heading.level &&
-    (previousHeading ? visibleHeadingIdSet.value.has(previousHeading.id) : false)
+    (previousHeading ? shouldHighlightHeading(previousHeading.id) : false)
 
   const nextVisible =
     isVisible &&
     nextHeading?.level === heading.level &&
-    (nextHeading ? visibleHeadingIdSet.value.has(nextHeading.id) : false)
+    (nextHeading ? shouldHighlightHeading(nextHeading.id) : false)
 
   return {
     left: getIndicatorOffset(heading.level),
@@ -268,6 +320,7 @@ const collectHeadings = async () => {
 
   headings.value = nextHeadings
   visibleHeadingIdSet.value = new Set<string>()
+  activeHeadingId.value = null
 
   resetObserver()
 
@@ -278,6 +331,9 @@ const collectHeadings = async () => {
   if (!('IntersectionObserver' in window)) {
     headings.value = nextHeadings
     visibleHeadingIdSet.value = new Set(nextHeadings.map((heading) => heading.id))
+    requestAnimationFrame(() => {
+      updateActiveHeading()
+    })
     return
   }
 
@@ -295,6 +351,7 @@ const collectHeadings = async () => {
         }
       })
       visibleHeadingIdSet.value = current
+      scheduleActiveHeadingUpdate()
     },
     {
       root: null,
@@ -318,6 +375,7 @@ const collectHeadings = async () => {
     if (current.size > 0) {
       visibleHeadingIdSet.value = current
     }
+    updateActiveHeading()
   })
 }
 
@@ -332,6 +390,8 @@ onMounted(() => {
       collectHeadings()
     }
   )
+  window.addEventListener('scroll', scheduleActiveHeadingUpdate, { passive: true })
+  window.addEventListener('resize', scheduleActiveHeadingUpdate)
 })
 
 onBeforeUnmount(() => {
@@ -339,6 +399,14 @@ onBeforeUnmount(() => {
   if (stopHeadingsWatch) {
     stopHeadingsWatch()
     stopHeadingsWatch = null
+  }
+  if (scheduledFrame !== null) {
+    cancelAnimationFrame(scheduledFrame)
+    scheduledFrame = null
+  }
+  if (import.meta.client) {
+    window.removeEventListener('scroll', scheduleActiveHeadingUpdate)
+    window.removeEventListener('resize', scheduleActiveHeadingUpdate)
   }
 })
 
@@ -416,15 +484,15 @@ const formatDate = (value?: string) => {
                       :href="`#${heading.id}`"
                       @click.prevent="scrollToHeading(heading.id)"
                       class="group relative block rounded-lg py-1.5 text-left text-slate-600 transition hover:text-primary-600 dark:text-slate-300 dark:hover:text-primary-300"
-                      :class="isHeadingVisible(heading.id) ? 'font-semibold text-primary-600 dark:text-primary-300' : ''"
+                      :class="isHeadingActive(heading.id) ? 'font-semibold text-primary-600 dark:text-primary-300' : ''"
                       :style="{ paddingLeft: getPaddingLeft(heading.level) }"
-                      :aria-current="isHeadingVisible(heading.id) ? 'true' : undefined"
+                      :aria-current="isHeadingActive(heading.id) ? 'location' : undefined"
                     >
                       <span
                         aria-hidden="true"
                         class="absolute w-1 rounded-full transition-all duration-300 ease-out group-hover:bg-primary-200/70 group-hover:translate-x-0 group-hover:opacity-100 dark:group-hover:bg-primary-500/40"
                         :class="
-                          isHeadingVisible(heading.id)
+                          shouldHighlightHeading(heading.id)
                             ? 'translate-x-0 bg-primary-500 opacity-100'
                             : '-translate-x-2 bg-primary-500/20 opacity-0'
                         "
