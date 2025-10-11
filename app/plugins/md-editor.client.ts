@@ -1,6 +1,7 @@
 import { defineNuxtPlugin } from '#app'
-import { MdPreview, config, en_US } from 'md-editor-v3'
+import { MdPreview, MdCatalog, config, en_US } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
+import 'md-editor-v3/lib/preview.css'
 
 const defaultCopyText = en_US.copyCode ?? {
   text: 'Copy',
@@ -28,4 +29,5 @@ config({
 
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.component('MdPreview', MdPreview)
+  nuxtApp.vueApp.component('MdCatalog', MdCatalog)
 })

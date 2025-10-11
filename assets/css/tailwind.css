@@ -5,14 +5,34 @@
 @tailwind utilities;
 
 .md-editor-preview,
-.md-editor-preview .md-preview-wrapper {
+.md-editor-preview .md-preview-wrapper,
+.md-editor-preview .md-editor-preview-wrapper,
+.md-editor-preview .md-preview,
+.md-editor-preview .md-editor-preview-wrapper .md-preview,
+.md-editor-preview .md-preview-wrapper .md-preview {
   background-color: transparent !important;
   color: inherit;
   font-family: inherit;
 }
 
+.md-editor-preview {
+  --md-theme-bg-color: transparent !important;
+  --md-theme-bg-color-inset: transparent !important;
+  --md-theme-border-color: rgba(226, 232, 240, 0.6);
+  --md-theme-border-color-inset: rgba(203, 213, 225, 0.8);
+  --md-theme-color: inherit;
+  --md-theme-link-color: #4f46e5;
+  --md-theme-link-hover-color: #4338ca;
+}
+
 .dark .md-editor-preview {
   color: rgb(226 232 240 / 1);
+  --md-theme-bg-color: transparent !important;
+  --md-theme-bg-color-inset: transparent !important;
+  --md-theme-border-color: rgba(51, 65, 85, 0.8);
+  --md-theme-border-color-inset: rgba(30, 41, 59, 0.9);
+  --md-theme-link-color: #a5b4fc;
+  --md-theme-link-hover-color: #c7d2fe;
 }
 
 .md-editor-preview a {
@@ -52,4 +72,68 @@
 
 .md-editor-preview ul li {
   list-style-type: disc !important;
+}
+
+.md-editor-catalog {
+  color: #0f172a !important;
+  --md-color: #0f172a;
+  --md-hover-color: #1f2937;
+  --md-bk-color: transparent;
+  --md-bk-color-outstand: rgba(15, 23, 42, 0.06);
+  --md-bk-hover-color: rgba(15, 23, 42, 0.08);
+  --md-border-color: rgba(15, 23, 42, 0.08);
+  --md-border-hover-color: rgba(15, 23, 42, 0.16);
+  --md-border-active-color: rgba(79, 70, 229, 0.45);
+  --md-scrollbar-thumb-color: rgba(15, 23, 42, 0.12);
+  --md-scrollbar-thumb-hover-color: rgba(15, 23, 42, 0.18);
+  --md-scrollbar-thumb-active-color: rgba(15, 23, 42, 0.24);
+}
+
+.md-editor-catalog-link span {
+  color: inherit !important;
+}
+
+.md-editor-catalog-link span:hover {
+  color: #1f2937 !important;
+}
+
+.md-editor-catalog-indicator {
+  background-color: #4f46e5 !important;
+}
+
+.md-editor-catalog-active > span {
+  color: #4f46e5 !important;
+  font-weight: 600;
+}
+
+.dark .md-editor-catalog {
+  color: rgb(226 232 240 / 1) !important;
+  --md-color: rgb(226 232 240 / 1);
+  --md-hover-color: rgb(241 245 249 / 1);
+  --md-bk-color: transparent;
+  --md-bk-color-outstand: rgba(129, 140, 248, 0.2);
+  --md-bk-hover-color: rgba(129, 140, 248, 0.28);
+  --md-border-color: rgba(148, 163, 184, 0.4);
+  --md-border-hover-color: rgba(165, 180, 252, 0.5);
+  --md-border-active-color: rgba(129, 140, 248, 0.6);
+  --md-scrollbar-thumb-color: rgba(148, 163, 184, 0.45);
+  --md-scrollbar-thumb-hover-color: rgba(165, 180, 252, 0.55);
+  --md-scrollbar-thumb-active-color: rgba(165, 180, 252, 0.65);
+}
+
+.dark .md-editor-catalog-link span {
+  color: inherit !important;
+}
+
+.dark .md-editor-catalog-link span:hover {
+  color: rgb(241 245 249 / 1) !important;
+}
+
+.dark .md-editor-catalog-indicator {
+  background-color: #818cf8 !important;
+}
+
+.dark .md-editor-catalog-active > span {
+  color: #a5b4fc !important;
+  font-weight: 600;
 }
