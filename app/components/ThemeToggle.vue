@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, type Ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { COLOR_MODE_STORAGE_KEY, type ColorMode } from '~/constants/color-mode'
 
 const props = defineProps({
@@ -31,38 +31,56 @@ const nuxtApp = useNuxtApp()
 
 const providedColorMode = (nuxtApp as { $colorMode?: Ref<ColorMode> }).$colorMode
 const colorMode = providedColorMode ?? useState<ColorMode>('color-mode', () => 'light')
-const isDark = computed(() => colorMode.value === 'dark')
+const isDark = ref(colorMode.value === 'dark')
+watch(
+  colorMode,
+  (mode) => {
+    isDark.value = mode === 'dark'
+  },
+  { immediate: true }
+)
 const toggleLabel = computed(() => (isDark.value ? props.lightLabel : props.darkLabel))
 
 const providedSetColorMode = (nuxtApp as { $setColorMode?: (mode: ColorMode) => void }).$setColorMode
 const setColorMode = providedSetColorMode ?? ((mode: ColorMode) => {
   colorMode.value = mode
+  if (import.meta.client) {
+    document.documentElement.classList.toggle('dark', mode === 'dark')
+    try {
+      window.localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode)
+    } catch (error) {
+      console.warn('[ThemeToggle] Failed to persist color mode', error)
+    }
+  }
 })
+
+let mutationObserver: MutationObserver | null = null
 
 onMounted(() => {
   if (!import.meta.client) {
     return
   }
 
-  try {
-    const storedMode = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY)
-    if (storedMode === 'dark' || storedMode === 'light') {
-      setColorMode(storedMode)
+  const syncFromDocument = () => {
+    const documentIsDark = document.documentElement.classList.contains('dark')
+    const stateIsDark = colorMode.value === 'dark'
+
+    if (documentIsDark !== stateIsDark) {
+      setColorMode(documentIsDark ? 'dark' : 'light')
       return
     }
-  } catch (error) {
-    console.warn('[ThemeToggle] Failed to read stored color mode', error)
+
+    isDark.value = documentIsDark
   }
 
-  const isDocumentDark = document.documentElement.classList.contains('dark')
-  setColorMode(isDocumentDark ? 'dark' : 'light')
+  syncFromDocument()
+
+  mutationObserver = new MutationObserver(syncFromDocument)
+  mutationObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 })
 
-onMounted(() => {
-  if (import.meta.client) {
-    const isDocumentDark = document.documentElement.classList.contains('dark')
-    colorMode.value = isDocumentDark ? 'dark' : 'light'
-  }
+onBeforeUnmount(() => {
+  mutationObserver?.disconnect()
 })
 
 const toggleTheme = () => {
