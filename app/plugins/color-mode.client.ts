@@ -1,8 +1,5 @@
 import { watch } from 'vue'
-
-type ColorMode = 'light' | 'dark'
-
-const STORAGE_KEY = 'clog-color-mode'
+import { COLOR_MODE_STORAGE_KEY, type ColorMode } from '~/constants/color-mode'
 
 export default defineNuxtPlugin(() => {
   const colorMode = useState<ColorMode>('color-mode', () => 'light')
@@ -23,7 +20,7 @@ export default defineNuxtPlugin(() => {
 
   const readStoredMode = (): ColorMode | null => {
     try {
-      const stored = window.localStorage.getItem(STORAGE_KEY)
+      const stored = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY)
       if (stored === 'dark' || stored === 'light') {
         return stored
       }
@@ -49,7 +46,7 @@ export default defineNuxtPlugin(() => {
     (mode) => {
       applyColorMode(mode)
       try {
-        window.localStorage.setItem(STORAGE_KEY, mode)
+        window.localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode)
       } catch (error) {
         console.warn('[color-mode] Failed to persist preference', error)
       }

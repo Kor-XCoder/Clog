@@ -13,9 +13,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
-
-type ColorMode = 'light' | 'dark'
+import { computed, onMounted, type Ref } from 'vue'
+import { COLOR_MODE_STORAGE_KEY, type ColorMode } from '~/constants/color-mode'
 
 const props = defineProps({
   lightLabel: {
@@ -28,11 +27,36 @@ const props = defineProps({
   },
 })
 
-const colorMode = useState<ColorMode>('color-mode', () => 'light')
+const nuxtApp = useNuxtApp()
+
+const providedColorMode = (nuxtApp as { $colorMode?: Ref<ColorMode> }).$colorMode
+const colorMode = providedColorMode ?? useState<ColorMode>('color-mode', () => 'light')
 const isDark = computed(() => colorMode.value === 'dark')
 const toggleLabel = computed(() => (isDark.value ? props.lightLabel : props.darkLabel))
 
-const nuxtApp = useNuxtApp()
+const providedSetColorMode = (nuxtApp as { $setColorMode?: (mode: ColorMode) => void }).$setColorMode
+const setColorMode = providedSetColorMode ?? ((mode: ColorMode) => {
+  colorMode.value = mode
+})
+
+onMounted(() => {
+  if (!import.meta.client) {
+    return
+  }
+
+  try {
+    const storedMode = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY)
+    if (storedMode === 'dark' || storedMode === 'light') {
+      setColorMode(storedMode)
+      return
+    }
+  } catch (error) {
+    console.warn('[ThemeToggle] Failed to read stored color mode', error)
+  }
+
+  const isDocumentDark = document.documentElement.classList.contains('dark')
+  setColorMode(isDocumentDark ? 'dark' : 'light')
+})
 
 onMounted(() => {
   if (import.meta.client) {
@@ -45,7 +69,7 @@ const toggleTheme = () => {
   if (typeof nuxtApp.$toggleColorMode === 'function') {
     nuxtApp.$toggleColorMode()
   } else {
-    colorMode.value = isDark.value ? 'light' : 'dark'
+    setColorMode(isDark.value ? 'light' : 'dark')
   }
 }
 </script>
