@@ -46,11 +46,10 @@ const toggleTheme = () => {
 <style scoped>
 .theme-toggle {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 1px solid rgba(15, 23, 42, 0.15);
-  background-color: rgba(255, 255, 255, 0.7);
+  background-color: transparent !important;
   cursor: pointer;
   transition: all 0.3s ease;
   display: flex;
@@ -68,13 +67,8 @@ const toggleTheme = () => {
   background-color: rgba(30, 41, 59, 0.6);
 }
 
-.theme-toggle.dark {
-  background-color: rgba(30, 41, 59, 0.4);
-  border-color: rgba(148, 163, 184, 0.4);
-}
-
 .theme-toggle i {
-  font-size: 24px;
+  font-size: 20px;
   color: #333;
   transition: color 0.3s ease;
 }
