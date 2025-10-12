@@ -1,7 +1,10 @@
 <template>
   <button
+    type="button"
     @click="toggleTheme"
-    :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+    :title="toggleLabel"
+    :aria-label="toggleLabel"
+    :aria-pressed="isDark ? 'true' : 'false'"
     class="theme-toggle"
     :class="{ dark: isDark }"
   >
@@ -9,20 +12,35 @@
   </button>
 </template>
 
-<script setup>
-import { ref, onMounted } from "vue";
-import { toggleDarkMode, isDarkMode } from "../services/darkMode";
+<script setup lang="ts">
+import { computed } from 'vue'
 
-const isDark = ref(false);
+type ColorMode = 'light' | 'dark'
+
+const props = defineProps({
+  lightLabel: {
+    type: String,
+    default: 'Switch to light mode',
+  },
+  darkLabel: {
+    type: String,
+    default: 'Switch to dark mode',
+  },
+})
+
+const colorMode = useState<ColorMode>('color-mode', () => 'light')
+const isDark = computed(() => colorMode.value === 'dark')
+const toggleLabel = computed(() => (isDark.value ? props.lightLabel : props.darkLabel))
+
+const nuxtApp = useNuxtApp()
 
 const toggleTheme = () => {
-  isDark.value = toggleDarkMode();
-};
-
-onMounted(() => {
-  // Initialize the component state based on current dark mode status
-  isDark.value = isDarkMode();
-});
+  if (typeof nuxtApp.$toggleColorMode === 'function') {
+    nuxtApp.$toggleColorMode()
+  } else {
+    colorMode.value = isDark.value ? 'light' : 'dark'
+  }
+}
 </script>
 
 <style scoped>
@@ -31,23 +49,28 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: none;
-  background-color: transparent;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  background-color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
-  transition:all 0.3s ease;
+  transition: all 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .theme-toggle:hover {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: rgba(255, 255, 255, 0.95);
   transform: scale(1.1);
   rotate: 360deg;
 }
 
 .theme-toggle.dark:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(30, 41, 59, 0.6);
+}
+
+.theme-toggle.dark {
+  background-color: rgba(30, 41, 59, 0.4);
+  border-color: rgba(148, 163, 184, 0.4);
 }
 
 .theme-toggle i {
@@ -58,6 +81,11 @@ onMounted(() => {
 
 .theme-toggle.dark i {
   color: #f0f0f0;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
 /* Dark mode animation */
