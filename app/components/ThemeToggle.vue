@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 
 type ColorMode = 'light' | 'dark'
 
@@ -33,6 +33,13 @@ const isDark = computed(() => colorMode.value === 'dark')
 const toggleLabel = computed(() => (isDark.value ? props.lightLabel : props.darkLabel))
 
 const nuxtApp = useNuxtApp()
+
+onMounted(() => {
+  if (import.meta.client) {
+    const isDocumentDark = document.documentElement.classList.contains('dark')
+    colorMode.value = isDocumentDark ? 'dark' : 'light'
+  }
+})
 
 const toggleTheme = () => {
   if (typeof nuxtApp.$toggleColorMode === 'function') {
