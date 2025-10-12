@@ -30,12 +30,32 @@
       </nav>
 
       <div class="flex items-center gap-2">
-        <ThemeToggle dark-label="다크 모드로 전환" light-label="라이트 모드로 전환" />
+        <button
+          type="button"
+          class="rounded-full border border-slate-200 bg-white/70 p-2 text-slate-500 transition hover:bg-white hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-primary-200 dark:focus:ring-offset-slate-900"
+          :aria-label="toggleLabel"
+          :title="toggleLabel"
+          :aria-pressed="isDark ? 'true' : 'false'"
+          @click="toggleColorMode"
+        >
+          <span aria-hidden="true" class="text-lg leading-none">{{ isDark ? '🌙' : '☀️' }}</span>
+        </button>
       </div>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
-import ThemeToggle from '~/components/ThemeToggle.vue'
+import { computed } from 'vue'
+
+type ColorMode = 'light' | 'dark'
+
+const colorMode = useState<ColorMode>('color-mode', () => 'light')
+
+const isDark = computed(() => colorMode.value === 'dark')
+const toggleLabel = computed(() => (isDark.value ? '라이트 모드로 전환' : '다크 모드로 전환'))
+
+const toggleColorMode = () => {
+  colorMode.value = isDark.value ? 'light' : 'dark'
+}
 </script>
