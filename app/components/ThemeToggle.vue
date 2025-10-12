@@ -58,6 +58,13 @@ onMounted(() => {
   setColorMode(isDocumentDark ? 'dark' : 'light')
 })
 
+onMounted(() => {
+  if (import.meta.client) {
+    const isDocumentDark = document.documentElement.classList.contains('dark')
+    colorMode.value = isDocumentDark ? 'dark' : 'light'
+  }
+})
+
 const toggleTheme = () => {
   if (typeof nuxtApp.$toggleColorMode === 'function') {
     nuxtApp.$toggleColorMode()
