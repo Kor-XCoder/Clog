@@ -1,5 +1,11 @@
 import { watch } from 'vue'
-import { COLOR_MODE_STORAGE_KEY, type ColorMode } from '~/constants/color-mode'
+import { type ColorMode } from '~/constants/color-mode'
+import {
+  detectPreferredColorMode,
+  readStoredColorMode,
+  synchronizeColorModeEffects,
+  toggleColorModeValue,
+} from '~/utils/color-mode'
 
 export default defineNuxtPlugin(() => {
   const colorMode = useState<ColorMode>('color-mode', () => 'light')
@@ -14,49 +20,21 @@ export default defineNuxtPlugin(() => {
     }
   }
 
-  const applyColorMode = (mode: ColorMode) => {
-    document.documentElement.classList.toggle('dark', mode === 'dark')
-  }
-
-  const readStoredMode = (): ColorMode | null => {
-    try {
-      const stored = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY)
-      if (stored === 'dark' || stored === 'light') {
-        return stored
-      }
-    } catch (error) {
-      console.warn('[color-mode] Failed to read stored preference', error)
-    }
-    return null
-  }
-
-  const detectPreferredMode = (): ColorMode => {
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark'
-    }
-    return 'light'
-  }
-
-  const initial = readStoredMode() ?? detectPreferredMode()
+  const initial = readStoredColorMode() ?? detectPreferredColorMode()
   colorMode.value = initial
-  applyColorMode(initial)
+  synchronizeColorModeEffects(initial)
 
   watch(
     colorMode,
     (mode) => {
-      applyColorMode(mode)
-      try {
-        window.localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode)
-      } catch (error) {
-        console.warn('[color-mode] Failed to persist preference', error)
-      }
+      synchronizeColorModeEffects(mode)
     },
     { flush: 'post' }
   )
 
   const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
   const handleMediaChange = (event: MediaQueryListEvent) => {
-    if (readStoredMode() === null) {
+    if (readStoredColorMode() === null) {
       colorMode.value = event.matches ? 'dark' : 'light'
     }
   }
@@ -68,7 +46,7 @@ export default defineNuxtPlugin(() => {
   }
 
   const toggleColorMode = () => {
-    colorMode.value = colorMode.value === 'dark' ? 'light' : 'dark'
+    colorMode.value = toggleColorModeValue(colorMode.value)
   }
 
   const setColorMode = (mode: ColorMode) => {
