@@ -13,8 +13,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
-import { COLOR_MODE_STORAGE_KEY, type ColorMode } from '~/constants/color-mode'
+import { computed, onBeforeUnmount, onMounted, type Ref } from 'vue'
+import { type ColorMode } from '~/constants/color-mode'
+import { synchronizeColorModeEffects, toggleColorModeValue } from '~/utils/color-mode'
 
 const props = defineProps({
   lightLabel: {
@@ -31,27 +32,13 @@ const nuxtApp = useNuxtApp()
 
 const providedColorMode = (nuxtApp as { $colorMode?: Ref<ColorMode> }).$colorMode
 const colorMode = providedColorMode ?? useState<ColorMode>('color-mode', () => 'light')
-const isDark = ref(colorMode.value === 'dark')
-watch(
-  colorMode,
-  (mode) => {
-    isDark.value = mode === 'dark'
-  },
-  { immediate: true }
-)
+const isDark = computed(() => colorMode.value === 'dark')
 const toggleLabel = computed(() => (isDark.value ? props.lightLabel : props.darkLabel))
 
 const providedSetColorMode = (nuxtApp as { $setColorMode?: (mode: ColorMode) => void }).$setColorMode
 const setColorMode = providedSetColorMode ?? ((mode: ColorMode) => {
   colorMode.value = mode
-  if (import.meta.client) {
-    document.documentElement.classList.toggle('dark', mode === 'dark')
-    try {
-      window.localStorage.setItem(COLOR_MODE_STORAGE_KEY, mode)
-    } catch (error) {
-      console.warn('[ThemeToggle] Failed to persist color mode', error)
-    }
-  }
+  synchronizeColorModeEffects(mode)
 })
 
 let mutationObserver: MutationObserver | null = null
@@ -67,10 +54,7 @@ onMounted(() => {
 
     if (documentIsDark !== stateIsDark) {
       setColorMode(documentIsDark ? 'dark' : 'light')
-      return
     }
-
-    isDark.value = documentIsDark
   }
 
   syncFromDocument()
@@ -87,7 +71,7 @@ const toggleTheme = () => {
   if (typeof nuxtApp.$toggleColorMode === 'function') {
     nuxtApp.$toggleColorMode()
   } else {
-    setColorMode(isDark.value ? 'light' : 'dark')
+    setColorMode(toggleColorModeValue(colorMode.value))
   }
 }
 </script>
